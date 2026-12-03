@@ -99,6 +99,10 @@ SceneEditor::~SceneEditor()
     /** Give the external controllers back to the Virtual Console */
     setExternalControlEnabled(false);
 
+    /** The local preview dies with m_source, stop the Scene run by the peers */
+    if (m_previewEnabled)
+        Tardis::instance()->enqueueAction(Tardis::FunctionStop, m_functionID, true, false);
+
     QQuickItem *bottomPanel = qobject_cast<QQuickItem*>(m_view->rootObject()->findChild<QObject *>("bottomPanelItem"));
     if (bottomPanel != nullptr)
         bottomPanel->setProperty("visible", false);
@@ -172,6 +176,12 @@ void SceneEditor::setPreviewEnabled(bool enable)
 
     m_source->setOutputEnabled(enable);
     m_previewEnabled = enable;
+
+    /* The local preview is a DMX source that peers don't have: running the
+     * Scene there gives the same output and follows the synced value changes */
+    Tardis::instance()->enqueueAction(enable ? Tardis::FunctionStart : Tardis::FunctionStop,
+                                      m_functionID, !enable, enable);
+
     emit previewEnabledChanged(enable);
 }
 

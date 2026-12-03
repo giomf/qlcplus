@@ -1865,6 +1865,22 @@ int Tardis::processAction(TardisAction &action, bool undo)
                 function->stop(FunctionParent::master());
         }
         break;
+        case ChaserSetAction:
+        {
+            Chaser *chaser = qobject_cast<Chaser *>(m_doc->function(action.m_objID));
+            if (chaser != nullptr)
+            {
+                UIntPair pairValue = value->value<UIntPair>(); // action type on first, step index on second
+                ChaserAction chAction;
+                chAction.m_action = ChaserActionType(pairValue.first);
+                chAction.m_masterIntensity = 1.0;
+                chAction.m_stepIntensity = 1.0;
+                chAction.m_fadeMode = Chaser::FromFunction;
+                chAction.m_stepIndex = int(pairValue.second);
+                chaser->setAction(chAction);
+            }
+        }
+        break;
         case VCCueListPlayClicked:
         {
             VCCueList *cueList = qobject_cast<VCCueList *>(m_virtualConsole->widget(action.m_objID));

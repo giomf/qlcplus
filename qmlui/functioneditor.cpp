@@ -82,6 +82,9 @@ void FunctionEditor::setPreviewEnabled(bool enable)
     if (m_function == nullptr)
         return;
 
+    Tardis::instance()->enqueueAction(enable ? Tardis::FunctionStart : Tardis::FunctionStop,
+                                      m_functionID, !enable, enable);
+
     if (m_previewEnabled)
     {
         if (m_function->isRunning() == false)

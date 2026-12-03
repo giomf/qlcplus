@@ -389,37 +389,36 @@ void ChaserEditor::setPlaybackIndex(int playbackIndex)
 void ChaserEditor::setPreviewEnabled(bool enable)
 {
     if (m_chaser != nullptr && m_playbackIndex >= 0)
-    {
-        ChaserAction action;
-        action.m_action = ChaserSetStepIndex;
-        action.m_stepIndex = m_playbackIndex;
-        action.m_masterIntensity = 1.0;
-        action.m_stepIntensity = 1.0;
-        action.m_fadeMode = Chaser::FromFunction;
-        m_chaser->setAction(action);
-    }
+        setChaserAction(ChaserSetStepIndex, m_playbackIndex);
 
     FunctionEditor::setPreviewEnabled(enable);
 }
 
 void ChaserEditor::gotoPreviousStep()
 {
-    ChaserAction action;
-    action.m_action = ChaserPreviousStep;
-    action.m_masterIntensity = 1.0;
-    action.m_stepIntensity = 1.0;
-    action.m_fadeMode = Chaser::FromFunction;
-    m_chaser->setAction(action);
+    setChaserAction(ChaserPreviousStep);
 }
 
 void ChaserEditor::gotoNextStep()
 {
+    setChaserAction(ChaserNextStep);
+}
+
+void ChaserEditor::setChaserAction(ChaserActionType type, int stepIndex)
+{
+    if (m_chaser == nullptr)
+        return;
+
     ChaserAction action;
-    action.m_action = ChaserNextStep;
+    action.m_action = type;
+    action.m_stepIndex = stepIndex;
     action.m_masterIntensity = 1.0;
     action.m_stepIntensity = 1.0;
     action.m_fadeMode = Chaser::FromFunction;
     m_chaser->setAction(action);
+
+    Tardis::instance()->enqueueAction(Tardis::ChaserSetAction, m_chaser->id(), QVariant(),
+                                      QVariant::fromValue(UIntPair(type, stepIndex)));
 }
 
 void ChaserEditor::deleteItems(QVariantList list)

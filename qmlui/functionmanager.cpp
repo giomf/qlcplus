@@ -578,6 +578,8 @@ void FunctionManager::setScenePreviewEnabled(bool enable)
 
     if (scene != nullptr)
     {
+        Tardis::instance()->enqueueAction(enable ? Tardis::FunctionStart : Tardis::FunctionStop,
+                                          scene->id(), !enable, enable);
         if (enable)
             scene->start(m_doc->masterTimer(), FunctionParent::master());
         else

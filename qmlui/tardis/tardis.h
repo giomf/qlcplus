@@ -256,6 +256,7 @@ public:
 
         FunctionStart = LIVE_ACTIONS_START_CODE + 0x100,
         FunctionStop,
+        ChaserSetAction,
 
         VCButtonSetPressed = LIVE_ACTIONS_START_CODE + 0x200,
 

@@ -21,6 +21,7 @@
 #define CHASEREDITOR_H
 
 #include "functioneditor.h"
+#include "chaseraction.h"
 #include "scenevalue.h"
 
 class Chaser;
@@ -120,6 +121,10 @@ public:
 
     Q_INVOKABLE void gotoPreviousStep();
     Q_INVOKABLE void gotoNextStep();
+
+private:
+    /** Apply a playback action to the Chaser and forward it to the network */
+    void setChaserAction(ChaserActionType type, int stepIndex = 0);
 
 protected:
     /** Set the steps $param to $value.
