@@ -1321,25 +1321,24 @@ int Tardis::processAction(TardisAction &action, bool undo)
         /* *********************** Collection editing actions *********************** */
 
         case CollectionAddFunction:
-        {
-            Collection *collection = qobject_cast<Collection *>(m_doc->function(action.m_objID));
-            UIntPair pairValue = value->value<UIntPair>(); // Function ID on first, insert index on second
-            if (undo)
-                collection->removeFunction(pairValue.first);
-            else
-                collection->addFunction(pairValue.first, int(pairValue.second));
-        }
-        break;
         case CollectionRemoveFunction:
         {
             Collection *collection = qobject_cast<Collection *>(m_doc->function(action.m_objID));
-            UIntPair pairValue = value->value<UIntPair>(); // Function ID on first, insert index on second
-            if (undo)
+            if (collection == nullptr)
+                break;
+
+            // the pair is on one side only: newValue for adds and network actions, oldValue for local removals
+            UIntPair pairValue = (action.m_newValue.isValid() ? action.m_newValue : action.m_oldValue)
+                                     .value<UIntPair>(); // Function ID on first, insert index on second
+            bool add = (action.m_action == CollectionAddFunction) != undo;
+            if (add)
                 collection->addFunction(pairValue.first, int(pairValue.second));
             else
                 collection->removeFunction(pairValue.first);
+
+            // undo replays the opposite action on the network peers
+            return add ? CollectionAddFunction : CollectionRemoveFunction;
         }
-        break;
 
         /* *********************** RGBMatrix editing actions *********************** */
 

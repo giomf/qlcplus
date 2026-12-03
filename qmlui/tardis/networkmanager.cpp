@@ -343,6 +343,7 @@ void NetworkManager::sendAction(int code, TardisAction action)
         case Tardis::IORemoveUniverse:
         case Tardis::ChaserRemoveStep:
         case Tardis::EFXRemoveFixture:
+        case Tardis::CollectionRemoveFunction:
         case Tardis::ShowManagerDeleteTrack:
         case Tardis::ShowManagerDeleteFunction:
         case Tardis::VCWidgetDelete:
