@@ -107,6 +107,7 @@ void NetworkPacketizer::addSection(QByteArray &packet, QVariant value) const
             packet.append(reinterpret_cast<const char*>(&z), sizeof(z));
         }
         break;
+        case QMetaType::QRect: // sent as QRectF, QVariant::toRect() converts it back
         case QMetaType::QRectF:
         {
             QRectF rect = value.value<QRectF>();
