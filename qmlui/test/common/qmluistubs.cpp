@@ -68,12 +68,13 @@ Tardis *Tardis::instance()
     return s_instance;
 }
 
-void Tardis::enqueueAction(int code, quint32 objID, QVariant oldVal, QVariant newVal)
+void Tardis::enqueueAction(int code, quint32 objID, QVariant oldVal, QVariant newVal, bool history)
 {
     Q_UNUSED(code)
     Q_UNUSED(objID)
     Q_UNUSED(oldVal)
     Q_UNUSED(newVal)
+    Q_UNUSED(history)
 }
 
 void Tardis::undoAction()

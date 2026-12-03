@@ -111,7 +111,7 @@ Tardis *Tardis::instance()
     return s_instance;
 }
 
-void Tardis::enqueueAction(int code, quint32 objID, QVariant oldVal, QVariant newVal)
+void Tardis::enqueueAction(int code, quint32 objID, QVariant oldVal, QVariant newVal, bool history)
 {
     if (m_busy || m_doc->loadStatus() == Doc::Loading ||
         m_virtualConsole->loadStatus() == VirtualConsole::Loading)
@@ -124,6 +124,7 @@ void Tardis::enqueueAction(int code, quint32 objID, QVariant oldVal, QVariant ne
     action.m_oldValue = oldVal;
     action.m_newValue = newVal;
     action.m_group = m_activeGroup;
+    action.m_history = history;
     {
         // enqueue the action under protection
         QMutexLocker locker(&m_queueMutex);
@@ -336,8 +337,8 @@ void Tardis::run()
             action = m_actionsQueue.dequeue();
         }
 
-        /* Function start/stop and VC Live actions don't make history */
-        if (action.m_action >= FunctionStart)
+        /* Function start/stop, VC Live and mirror-only actions don't make history */
+        if (action.m_action >= FunctionStart || action.m_history == false)
         {
             /* If there are active network connections, send the action there too */
             forwardActionToNetwork(action.m_action, action);

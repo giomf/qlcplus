@@ -46,6 +46,8 @@ struct TardisAction
     QVariant m_newValue;
     /** Actions with the same non-zero group are undone/redone together */
     quint32 m_group = 0;
+    /** False for actions only mirrored to network peers, not undoable */
+    bool m_history = true;
 };
 
 Q_DECLARE_METATYPE(TardisAction)
@@ -323,8 +325,9 @@ public:
     static Tardis* instance();
 
     /** Build a TardisAction with the provided data and enqueue it
-     *  to be processed by the Tardis thread */
-    void enqueueAction(int code, quint32 objID, QVariant oldVal, QVariant newVal);
+     *  to be processed by the Tardis thread. With @a history false the
+     *  action is only forwarded to network peers and cannot be undone */
+    void enqueueAction(int code, quint32 objID, QVariant oldVal, QVariant newVal, bool history = true);
 
     /** Enqueue a "SetData" action, given the XML of the object taken with
      *  actionToByteArray before changing it. Nothing is recorded if the
