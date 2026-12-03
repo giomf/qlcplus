@@ -106,6 +106,10 @@ SceneEditor::~SceneEditor()
     // unload the delegates while this backend and their callbacks still exist
     m_view->rootContext()->setContextProperty("sceneEditor", nullptr);
 
+    // the local preview ends with m_source, end it on a connected server too
+    if (m_previewEnabled && m_scene != nullptr)
+        Tardis::instance()->enqueueAction(Tardis::FunctionStop, m_scene->id(), true, false);
+
     delete m_source;
     delete m_highlightSource;
     delete m_fixtureList;
@@ -172,6 +176,10 @@ void SceneEditor::setPreviewEnabled(bool enable)
 
     m_source->setOutputEnabled(enable);
     m_previewEnabled = enable;
+
+    // the local DMX source does not reach a connected server: run the Scene there
+    Tardis::instance()->enqueueAction(enable ? Tardis::FunctionStart : Tardis::FunctionStop,
+                                      m_scene->id(), !enable, enable);
     emit previewEnabledChanged(enable);
 }
 

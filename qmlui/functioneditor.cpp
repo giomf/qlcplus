@@ -45,6 +45,7 @@ void FunctionEditor::setFunctionID(quint32 ID)
     if (m_function != nullptr && m_function->isRunning())
     {
         wasRunning = true;
+        Tardis::instance()->enqueueAction(Tardis::FunctionStop, m_functionID, true, false);
         m_function->stop(FunctionParent::master());
     }
 
@@ -53,8 +54,11 @@ void FunctionEditor::setFunctionID(quint32 ID)
     if (m_function != nullptr)
         m_functionType = m_function->type();
 
-    if (wasRunning)
+    if (wasRunning && m_function != nullptr)
+    {
+        Tardis::instance()->enqueueAction(Tardis::FunctionStart, m_functionID, false, true);
         m_function->start(m_doc->masterTimer(), FunctionParent::master());
+    }
 }
 
 quint32 FunctionEditor::functionID() const
@@ -92,6 +96,10 @@ void FunctionEditor::setPreviewEnabled(bool enable)
         if (m_function->isRunning())
             m_function->stop(FunctionParent::master());
     }
+
+    // let a connected server run the preview too
+    Tardis::instance()->enqueueAction(enable ? Tardis::FunctionStart : Tardis::FunctionStop,
+                                      m_functionID, !enable, enable);
     emit previewEnabledChanged(enable);
 }
 
