@@ -578,6 +578,9 @@ void FunctionManager::setScenePreviewEnabled(bool enable)
 
     if (scene != nullptr)
     {
+        // let a connected server run the preview too
+        Tardis::instance()->enqueueAction(enable ? Tardis::FunctionStart : Tardis::FunctionStop,
+                                          scene->id(), !enable, enable);
         if (enable)
             scene->start(m_doc->masterTimer(), FunctionParent::master());
         else
