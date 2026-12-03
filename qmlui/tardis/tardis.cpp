@@ -1451,17 +1451,18 @@ int Tardis::processAction(TardisAction &action, bool undo)
         case RGBMatrixSetOffset:
         {
             RGBMatrix *matrix = qobject_cast<RGBMatrix *>(m_doc->function(action.m_objID));
+            QPoint offset = value->toPointF().toPoint();
             if (matrix->algorithm()->type() == RGBAlgorithm::Image)
             {
                 RGBImage* algo = static_cast<RGBImage*> (matrix->algorithm());
-                algo->setXOffset(value->toSize().width());
-                algo->setYOffset(value->toSize().height());
+                algo->setXOffset(offset.x());
+                algo->setYOffset(offset.y());
             }
             else if (matrix->algorithm()->type() == RGBAlgorithm::Text)
             {
                 RGBText* algo = static_cast<RGBText*> (matrix->algorithm());
-                algo->setXOffset(value->toSize().width());
-                algo->setYOffset(value->toSize().height());
+                algo->setXOffset(offset.x());
+                algo->setYOffset(offset.y());
             }
         }
         break;

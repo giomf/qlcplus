@@ -19,6 +19,7 @@
 
 #include <QTimer>
 #include <QDebug>
+#include <QPointF>
 
 #include "rgbmatrixeditor.h"
 
@@ -373,8 +374,10 @@ void RGBMatrixEditor::setAlgoOffset(QSize algoOffset)
             if (algo->xOffset() == algoOffset.width() && algo->yOffset() == algoOffset.height())
                 return;
 
+            // QPointF, since the network packetizer has no QSize type
             Tardis::instance()->enqueueAction(Tardis::RGBMatrixSetOffset, m_matrix->id(),
-                                              QSize(algo->xOffset(), algo->yOffset()), algoOffset);
+                                              QPointF(algo->xOffset(), algo->yOffset()),
+                                              QPointF(algoOffset.width(), algoOffset.height()));
             QMutexLocker algorithmLocker(&m_matrix->algorithmMutex());
             algo->setXOffset(algoOffset.width());
             algo->setYOffset(algoOffset.height());
@@ -386,8 +389,10 @@ void RGBMatrixEditor::setAlgoOffset(QSize algoOffset)
             if (algo->xOffset() == algoOffset.width() && algo->yOffset() == algoOffset.height())
                 return;
 
+            // QPointF, since the network packetizer has no QSize type
             Tardis::instance()->enqueueAction(Tardis::RGBMatrixSetOffset, m_matrix->id(),
-                                              QSize(algo->xOffset(), algo->yOffset()), algoOffset);
+                                              QPointF(algo->xOffset(), algo->yOffset()),
+                                              QPointF(algoOffset.width(), algoOffset.height()));
             QMutexLocker algorithmLocker(&m_matrix->algorithmMutex());
             algo->setXOffset(algoOffset.width());
             algo->setYOffset(algoOffset.height());
