@@ -134,7 +134,9 @@ void NetworkPacketizer::addSection(QByteArray &packet, QVariant value) const
         break;
         case QMetaType::QColor:
         {
-            QRgb rgb = value.value<QColor>().rgb();
+            // rgb() is always opaque, so a zero alpha marks an invalid (unset) color
+            QColor color = value.value<QColor>();
+            QRgb rgb = color.isValid() ? color.rgb() : 0;
             packet.append(ColorType);               // section type
             packet.append((char)(rgb >> 24));    // section data MSB3
             packet.append((char)(rgb >> 16));    // section data MSB2
@@ -466,7 +468,7 @@ int NetworkPacketizer::decodePacket(QByteArray &packet, int &opCode, QVariantLis
                 QRgb rgbVal = ((quint8)ba.at(bytes_read) << 24) + ((quint8)ba.at(bytes_read + 1) << 16) +
                              ((quint8)ba.at(bytes_read + 2) << 8) + (quint8)ba.at(bytes_read + 3);
                 bytes_read += 4;
-                sections.append(QVariant(QColor(rgbVal)));
+                sections.append(QVariant(qAlpha(rgbVal) == 0 ? QColor() : QColor(rgbVal)));
             }
             break;
             case SceneValueType:
