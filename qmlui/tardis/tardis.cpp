@@ -334,8 +334,8 @@ void Tardis::run()
             action = m_actionsQueue.dequeue();
         }
 
-        /* VC Live actions don't make history */
-        if (action.m_action >= VCButtonSetPressed)
+        /* Function start/stop and VC Live actions don't make history */
+        if (action.m_action >= FunctionStart)
         {
             /* If there are active network connections, send the action there too */
             forwardActionToNetwork(action.m_action, action);
