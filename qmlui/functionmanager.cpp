@@ -1784,8 +1784,9 @@ void FunctionManager::setChannelValue(quint32 fxID, quint32 channel, uchar value
 
         if (scene->checkValue(scv) == false)
         {
-            if (sequenceMirrorUpdate == false)
-                Tardis::instance()->enqueueAction(Tardis::SceneSetChannelValue, scene->id(), QVariant(), newVal);
+            // a Sequence mirror update is undone with its step value, but network peers still need it
+            Tardis::instance()->enqueueAction(Tardis::SceneSetChannelValue, scene->id(), QVariant(), newVal,
+                                              sequenceMirrorUpdate == false);
             scene->setValue(fxID, channel, value);
         }
         else
@@ -1795,8 +1796,8 @@ void FunctionManager::setChannelValue(quint32 fxID, quint32 channel, uchar value
 
             if (currentVal != newVal || value != currDmxValue)
             {
-                if (sequenceMirrorUpdate == false)
-                    Tardis::instance()->enqueueAction(Tardis::SceneSetChannelValue, scene->id(), currentVal, newVal);
+                Tardis::instance()->enqueueAction(Tardis::SceneSetChannelValue, scene->id(), currentVal, newVal,
+                                                  sequenceMirrorUpdate == false);
                 if (scene->isRunning())
                     scene->setValue(scv, false, false);
                 else

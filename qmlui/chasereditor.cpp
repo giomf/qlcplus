@@ -356,9 +356,12 @@ void ChaserEditor::setPlaybackIndex(int playbackIndex)
 
         if (currScene != nullptr)
         {
+            // the bound Scene is a view of the selected step: mirror it to network peers without undo history
+            Tardis *tardis = Tardis::instance();
             bool sceneWasRunning = currScene->isRunning();
             if (sceneWasRunning)
             {
+                tardis->enqueueAction(Tardis::FunctionStop, currScene->id(), true, false);
                 currScene->stop(FunctionParent::master());
 
                 // Remove channels from the previous step absent in the new step
@@ -369,16 +372,27 @@ void ChaserEditor::setPlaybackIndex(int playbackIndex)
                     for (const SceneValue &sv : currScene->values())
                     {
                         if (!newVals.contains(sv))
+                        {
+                            tardis->enqueueAction(Tardis::SceneUnsetChannelValue, currScene->id(),
+                                                  QVariant::fromValue(sv), QVariant(), false);
                             currScene->unsetValue(sv.fxi, sv.channel);
+                        }
                     }
                 }
             }
 
             for (SceneValue &scv : m_chaser->stepAt(playbackIndex)->values)
+            {
+                tardis->enqueueAction(Tardis::SceneSetChannelValue, currScene->id(),
+                                      QVariant(), QVariant::fromValue(scv), false);
                 currScene->setValue(scv);
+            }
 
             if (sceneWasRunning)
+            {
+                tardis->enqueueAction(Tardis::FunctionStart, currScene->id(), false, true);
                 currScene->start(m_doc->masterTimer(), FunctionParent::master());
+            }
         }
     }
 
