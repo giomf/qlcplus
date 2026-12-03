@@ -74,6 +74,8 @@ void RGBMatrixEditor::setFunctionID(quint32 id)
         if (m_doc->fixtureGroups().count())
         {
             m_group = m_doc->fixtureGroups().first();
+            Tardis::instance()->enqueueAction(Tardis::RGBMatrixSetFixtureGroup, m_matrix->id(),
+                                              m_matrix->fixtureGroup(), m_group->id());
             m_matrix->setFixtureGroup(m_group->id());
         }
     }
