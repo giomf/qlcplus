@@ -20,6 +20,7 @@
 #include <QMutexLocker>
 #include <QXmlStreamReader>
 #include <QtCore/qbuffer.h>
+#include <algorithm>
 
 #include "tardis.h"
 
@@ -49,6 +50,7 @@
 #include "rgbtext.h"
 #include "qlcpalette.h"
 #include "chaser.h"
+#include "sequence.h"
 #include "scriptwrapper.h"
 #include "scene.h"
 #include "audio.h"
@@ -651,11 +653,27 @@ bool Tardis::processBufferedAction(int action, quint32 objID, QVariant &value)
         case ChaserAddStep:
         {
             Chaser *chaser = qobject_cast<Chaser *>(m_doc->function(objID));
+            if (chaser == nullptr)
+                break;
+
             ChaserStep step;
             int stepNumber = -1;
 
+            // a Sequence step is saved without fid and zero values: rebuild it like Sequence::loadXML
+            Sequence *sequence = qobject_cast<Sequence *>(chaser);
+            Scene *boundScene = sequence ? qobject_cast<Scene *>(m_doc->function(sequence->boundSceneID())) : nullptr;
+            if (boundScene != nullptr)
+            {
+                step.values = boundScene->values();
+                std::sort(step.values.begin(), step.values.end());
+            }
+
             if (step.loadXML(xmlReader, stepNumber, m_doc) == true)
+            {
+                if (sequence != nullptr)
+                    step.fid = sequence->boundSceneID();
                 chaser->addStep(step, stepNumber);
+            }
         }
         break;
         case ChaserRemoveStep:
