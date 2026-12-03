@@ -248,16 +248,26 @@ void RGBMatrixEditor::updateColors()
     if (m_matrix->blendMode() == Universe::MaskBlend ||
         m_matrix->controlMode() != RGBMatrix::ControlModeRgb)
     {
-        m_matrix->setColor(0, Qt::white);
+        // go through Tardis so a connected server gets the same colors
+        auto setColor = [this](int index, QColor color)
+        {
+            if (m_matrix->getColor(index) == color)
+                return;
+            Tardis::instance()->enqueueAction(Tardis::RGBMatrixSetColor1 + index, m_matrix->id(),
+                                              m_matrix->getColor(index), color);
+            m_matrix->setColor(index, color);
+        };
+
+        setColor(0, Qt::white);
         // Overwrite more colors only if applied.
         if (accColors <= 2)
-            m_matrix->setColor(1, QColor());
+            setColor(1, QColor());
         if (accColors <= 3)
-            m_matrix->setColor(2, QColor());
+            setColor(2, QColor());
         if (accColors <= 4)
-            m_matrix->setColor(3, QColor());
+            setColor(3, QColor());
         if (accColors <= 5)
-            m_matrix->setColor(4, QColor());
+            setColor(4, QColor());
     }
 }
 
